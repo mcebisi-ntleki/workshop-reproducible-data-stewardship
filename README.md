@@ -91,7 +91,7 @@ workshop_scripts/
     └── provenance_[date].json
 ```
 
-where `workshop_scripts` is actually <your-github-repo-name>
+where `workshop_scripts` is actually `<your-github-repo-name>`
 ---
 
 ## How to reproduce
