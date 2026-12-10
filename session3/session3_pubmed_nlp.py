@@ -92,7 +92,7 @@ from nltk.corpus import stopwords
 # =============================================================================
 # YOUR EMAIL: Required by NCBI. They use it to contact you if your script
 # causes problems. Do not leave this as a placeholder in production code.
-Entrez.email = "mcebisi.ntleki@bioch.ox.ac.uk"
+Entrez.email = "your-email@institution.ac.uk"
 
 # Search parameters — document these so the query is reproducible
 SEARCH_QUERY = (
