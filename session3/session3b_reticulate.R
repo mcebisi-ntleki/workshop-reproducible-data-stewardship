@@ -32,8 +32,8 @@ library(here)         # reliable file paths
 py_config()
 
 # Check which Python is being used — important for reproducibility
-cat("Python version in use:\n")
 py_version <- py_run_string("import sys; x = sys.version", local = TRUE)
+cat("Python version in use:\n")
 cat(py_version$x, "\n")
 
 # Create output directory
