@@ -53,7 +53,7 @@ glimpse(dat)
 
 # Variable glossary (from metadat documentation):
 #   trial  — trial number
-#   author — study authors and year
+#   author — study author(s)
 #   year   — publication year
 #   tpos   — TB cases in the vaccinated (treated) group
 #   tneg   — non-cases in the vaccinated group
@@ -109,6 +109,11 @@ dat %>%
 # Try changing measure = "RR" to measure = "OR" (odds ratio) or "RD" (risk difference).
 # How do the yi values change? Does the interpretation change?
 
+###############################################################################
+#
+#                     TRY IT YOURSELF BEFORE READING FURTHER
+#
+###############################################################################
 
 # For Odds Ratio:
 dat_OR <- dat %>%
@@ -149,10 +154,10 @@ print(res)
 
 # Convert pooled log RR back to natural Risk Ratio scale using dplyr
 pooled_summary <- tibble(
-  pooled_RR = exp(res$beta),          # or exp(coef(res))
-  ci_lb     = exp(res$ci.lb),         # Direct from the rma object
-  ci_ub     = exp(res$ci.ub),         # Direct from the rma object
-  pct_reduc = (1 - pooled_RR) * 100   # 50% reduction in risk
+  pooled_RR = exp(as.numeric(res$beta)),          # or exp(unname(coef(res)))
+  ci_lb     = exp(res$ci.lb),                    # Direct from the rma object
+  ci_ub     = exp(res$ci.ub),                    # Direct from the rma object
+  pct_reduc = (1 - pooled_RR) * 100              # 51% reduction in risk
 )
 
 cat("\n=== Pooled result (Risk Ratio scale) ===\n")
@@ -226,7 +231,7 @@ funnel_df <- dat %>%
 # 2. Create data for the 95% pseudo-confidence interval (funnel) lines
 # We span SE from 0 up to slightly above the maximum SE in our data
 se_seq <- seq(0, max(funnel_df$se, na.rm = TRUE) * 1.05, length.out = 100)
-pooled_est <- coef(res)
+pooled_est <- as.numeric(coef(res))
 
 funnel_lines <- tibble(
   se    = se_seq,
@@ -333,7 +338,7 @@ cat(sprintf("\nR^2 (variance explained by latitude): %.1f%%\n", res_mod$R2))
 res_multi <- rma(
   yi     = yi, 
   vi     = vi, 
-  mods   = ~ ablat + year, 
+  mods   = ~ ablat + I(year - 1970), 
   data   = dat, 
   method = "REML"
 )
@@ -341,7 +346,7 @@ res_multi <- rma(
 cat("=== Multivariable Meta-Regression: Latitude + Publication Year ===\n")
 print(res_multi)
 
-cat(sprintf("\nNew R² (variance explained by both moderators): %.1f%%\n", res_multi$R2))
+cat(sprintf("\nNew R^2 (variance explained by both moderators): %.1f%%\n", res_multi$R2))
 
 
 # =============================================================================
@@ -357,7 +362,7 @@ summary_table <- dat %>%
   select(author, year, alloc, ablat, tpos, cpos, RR, CI_lo, CI_hi)
 
 cat("\n=== Study-level summary table ===\n")
-print(summary_table)
+print(summary_table) 
 
 write.csv(
   summary_table,
