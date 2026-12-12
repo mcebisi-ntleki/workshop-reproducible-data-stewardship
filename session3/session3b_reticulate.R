@@ -236,6 +236,14 @@ top5_expanded <- df %>%
   unnest(term) %>%
   filter(term != "")
 
+top5_expanded <- df %>%
+  select(pmid, year, top5_terms) %>%
+  filter(!is.na(top5_terms), top5_terms != "") %>%
+  mutate(term = strsplit(top5_terms, "\\|")) %>%
+  unnest(term) %>%
+  mutate(term = trimws(term)) %>%
+  filter(term != "")
+
 cat("\n=== Most common top-5 terms across articles ===\n")
 top5_expanded %>%
   count(term, sort = TRUE) %>%
@@ -243,14 +251,32 @@ top5_expanded %>%
   print()
 
 # EXTENSION: Make a heatmap of which terms appear in which year
- top5_expanded %>%
-   count(year, term) %>%
-   filter(term %in% (top5_expanded %>% count(term, sort=TRUE) %>%
-                       slice_head(n=10) %>% pull(term))) %>%
-   ggplot(aes(x=year, y=term, fill=n)) +
-   geom_tile() +
-   scale_fill_gradient(low="white", high="#3B6D9E") +
-   theme_minimal()
+
+##############################################################################
+#                                                                            #  
+# ATTEMPT THE PROBLEM BEFORE PROCEEDING TO THE SUGGESTED SOLUTION BELOW      #
+#                                                                            #
+##############################################################################
+
+top10_terms <- top5_expanded %>%
+  count(term, sort = TRUE) %>%
+  slice_head(n = 10) %>%
+  pull(term)
+
+top5_expanded %>%
+  filter(term %in% top10_terms, year != "Unknown") %>%
+  count(year, term) %>%
+  mutate(term = factor(term, levels = rev(top10_terms))) %>%
+  ggplot(aes(x = factor(year), y = term, fill = n)) +
+  geom_tile(color = "white", linewidth = 0.3) +
+  scale_fill_gradient(low = "#EBF2F7", high = "#3B6D9E", name = "Articles") +
+  labs(
+    title = "Top-10 Terms Across Publication Years",
+    x = "Publication Year",
+    y = NULL
+  ) +
+  theme_minimal()
+
 
 
 # =============================================================================

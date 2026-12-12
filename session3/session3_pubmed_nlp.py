@@ -92,7 +92,7 @@ from nltk.corpus import stopwords
 # =============================================================================
 # YOUR EMAIL: Required by NCBI. They use it to contact you if your script
 # causes problems. Do not leave this as a placeholder in production code.
-Entrez.email = "your-email@institution.ac.uk"
+Entrez.email = "mcebisi.ntleki@bioch.ox.ac.uk"
 
 # Search parameters — document these so the query is reproducible
 SEARCH_QUERY = (
@@ -200,7 +200,9 @@ def fetch_abstracts(pmids):
 
             # Publication year
             pub_date = article["Journal"]["JournalIssue"]["PubDate"]
-            year = str(pub_date.get("Year", pub_date.get("MedlineDate", "Unknown")))
+            raw_year = pub_date.get("Year") or pub_date.get("MedlineDate") or ""
+            match = re.search(r"\b\d{4}\b", str(raw_year))
+            year = match.group(0) if match else "Unknown"
 
             articles.append({
                 "pmid":     pmid,
@@ -456,11 +458,13 @@ summary_rows = []
 for article in articles:
     # Top 5 terms for this article
     top5 = [t for t, _ in Counter(article["tokens"]).most_common(5)]
+    
     # Count target term hits
+    abstract_lower = (article.get("abstract") or "").lower()
     term_hits = sum(
-        1 for t in TARGET_TERMS
-        if t in article["abstract"].lower()
-    )
+      1 for t in TARGET_TERMS
+      if t.lower() in abstract_lower  # Defensive programming just in case
+      )
     summary_rows.append({
         "pmid":           article["pmid"],
         "title":          article["title"][:120],
@@ -549,7 +553,7 @@ print("This file records every decision made in this pipeline.")
 # Key takeaways:
 #   1. Document your API query, date, and parameters — retrievals are not static
 #   2. Save raw data before processing — never overwrite the original
-#   3. Every cleaning step should be explicit and commented
+#   3. Every cleaning step should be explicit and clearly commented
 #   4. Output tidy CSVs — not Python objects — for interoperability
 #   5. Write a provenance record alongside your outputs
 #
