@@ -235,7 +235,7 @@ Created as part of the Reproducible Data Stewardship workshop (Oxford, 2026).
   (Session 3 scripts in Python)
 
 ## Contact
-Dr Mcebisi Ntleki — mcebisi.ntleki@bioch.ac.uk
+John Smith — john.smith@institution.ac.uk
 
 ## Licence
 Code: MIT. Data: see metadat package documentation (GPL).
